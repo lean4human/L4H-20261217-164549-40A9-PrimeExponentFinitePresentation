@@ -73,6 +73,25 @@ theorem commutator_gives_central_surjection [Group.IsPerfect H]
     apply Subtype.ext
     exact (composite_kernel_centralizes_commutator f p fCentral pCentral hu x.property).symm.eq
 
+theorem commutator_isPerfect_of_central_surjection [Group.IsPerfect H]
+    (f : E →* H) (surjective : Function.Surjective f)
+    (central : f.ker ≤ Subgroup.center E) : Group.IsPerfect (commutator E) := by
+  have map_top : (commutator E).map f = ⊤ := by
+    rw [map_commutator_of_surjective surjective, Group.IsPerfect.commutator_eq_top]
+  have join_kernel : commutator E ⊔ f.ker = ⊤ := by
+    rw [← Subgroup.comap_map_eq, map_top, Subgroup.comap_top]
+  have join_center : commutator E ⊔ Subgroup.center E = ⊤ := by
+    apply top_unique
+    rw [← join_kernel]
+    exact sup_le_sup_left central _
+  apply Subgroup.isPerfect_iff.mpr
+  calc
+    ⁅commutator E, commutator E⁆ =
+        ⁅commutator E ⊔ Subgroup.center E, commutator E ⊔ Subgroup.center E⁆ := by
+      rw [Subgroup.commutator_sup_right, Subgroup.commutator_center_left, sup_bot_eq,
+        Subgroup.commutator_sup_left, Subgroup.commutator_center_right, sup_bot_eq]
+    _ = commutator E := by rw [join_center, commutator_def]
+
 end PrimeExponentPresentation
 
 #print axioms PrimeExponentPresentation.maps_agree_on_commutator_of_central_kernel
@@ -80,3 +99,4 @@ end PrimeExponentPresentation
 #print axioms PrimeExponentPresentation.composite_kernel_centralizes_commutator
 
 #print axioms PrimeExponentPresentation.commutator_gives_central_surjection
+#print axioms PrimeExponentPresentation.commutator_isPerfect_of_central_surjection
